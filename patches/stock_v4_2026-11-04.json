@@ -1,0 +1,203 @@
+{
+ "base": "80s Engineering CarPhone V4 (2026-11-04)",
+ "files": {
+  "main.py": {
+   "stock_sha256": "4f1eca3d8d8965641dabd8c8b9ad7f27e8513226635dff5fdd781e005d7983db",
+   "result_sha256": "dda14cfb1fcffd18ff287a1c72af243ff8b0ad9e5ce13c26679dd71e1bd981c2",
+   "hunks": [
+    {
+     "before": "",
+     "old": "#VERSION: 4\n#DATE: 2026-11-04\n",
+     "new": "#VERSION: 4-CELL\n#DATE: 2026-11-28\n# 4-CELL: adds a cellular modem line (calls + texts) and T9 messaging.\n# Cellular code lives in cell_app.py / modem.py; changes here are marked CELL.\n",
+     "after": "from machine import Pin, SPI, PWM\nfrom display import Display\nfrom Views.colorprofile import ColorProfile, get_custom_theme\n"
+    },
+    {
+     "before": "    def deferred_init(self):\n        global I2C, Timer, UART, DS3231, TCA955, KeyboardManager\n        global SDCard, BT_Handler, soundPlayer, PhoneBook, SpeedDial, VoiceManager, Jukebox\n",
+     "old": "        global uos, gc, sys, idle, reset\n",
+     "new": "        global uos, gc, sys, idle, reset, cell_app\n",
+     "after": "        from machine import I2C, Timer, UART, idle, reset\n        import uos, gc, sys\n        from ds3231 import DS3231\n"
+    },
+    {
+     "before": "        global SDCard, BT_Handler, soundPlayer, PhoneBook, SpeedDial, VoiceManager, Jukebox\n        global uos, gc, sys, idle, reset\n        from machine import I2C, Timer, UART, idle, reset\n",
+     "old": "",
+     "new": "        import cell_app  # CELL\n",
+     "after": "        import uos, gc, sys\n        from ds3231 import DS3231\n        from tca955 import TCA955\n"
+    },
+    {
+     "before": "        self.last_card_trigger = 0\n        self.sound_player = soundPlayer()\n        self.voice_manager = VoiceManager(self.play_sound, self.rtc)\n",
+     "old": "",
+     "new": "        cell_app.setup(self, i2c)  # CELL: modem on the same I2C bus\n",
+     "after": "        \n\n    def power_off(self, pin = None):\n"
+    },
+    {
+     "before": "                     \"remote_mac\": [self.set_mac_address],\n                     \"power\": [],\n                     \"battery\": [lambda: self.current_view.display_battery(self.bt_handler.battery_level)],\n",
+     "old": "                     \"signal\" : [lambda:  self.current_view.display_signal(self.bt_handler.signal_strength)],\n",
+     "new": "                     \"signal\" : [lambda: None if self.modem.registered else self.current_view.display_signal(self.bt_handler.signal_strength)],  # CELL\n",
+     "after": "                     \"class_of_device\" : [lambda value: self.bt_handler.set_device_class(value)],\n                     \"contact\" : [lambda: self.handle_contact_name(self.bt_handler.contact_name)],\n                     \"number\" : [self.handle_call_number],\n"
+    },
+    {
+     "before": "                else:\n                    self.current_view.write_message_bar(t(\"ON_SPEAKER\"), 1000)\n                access_setting(\"loudspeaker_mode\", str(self.bt_handler.loudspeaker_mode))\n",
+     "old": "",
+     "new": "\n        elif section == \"CELLULAR\":  # CELL\n            cell_app.setting(self, setting)\n",
+     "after": "\n        elif section == \"GENERAL\":\n            if setting == \"GEN_BRIGHTNESS\":\n"
+    },
+    {
+     "before": "\n    _clock_ms = 0\n    _ring_off = False\n",
+     "old": "",
+     "new": "    active_line = None  # CELL: \"CELL\" while a cellular call is up\n",
+     "after": "    _calls_ms = 0\n\n    _VIEW_MODULES = {\n"
+    },
+    {
+     "before": "        \"TetrisScreen\":    [\"Views.tetris\", \"Game.tetris\"],\n        \"Game2048Screen\":  [\"Views.game2048\", \"Game.game2048\"],\n        \"MinesweeperScreen\": [\"Views.minesweeper\", \"Game.minesweeper\"],\n",
+     "old": "",
+     "new": "        \"MessagesScreen\":  [\"Views.messages\"],  # CELL\n",
+     "after": "    }\n\n    def _unload_view_modules(self):\n"
+    },
+    {
+     "before": "            from Views.minesweeper import MinesweeperScreen\n            from Game.minesweeper import Minesweeper\n            self.current_view = MinesweeperScreen(self.display, Minesweeper(), self.play_sound)\n",
+     "old": "",
+     "new": "        elif view_name == 'Messages':  # CELL\n            from Views.messages import MessagesScreen\n            from t9 import T9Dict\n            self.current_view = MessagesScreen(self.display, cell_app.get_sms(self), T9Dict())\n",
+     "after": "        self.keyboard_manager.armed = True\n\n    def _is(self, view_name):\n"
+    },
+    {
+     "before": "            if self.current_view.input_locked:\n                return\n            key = km.pressed_key\n",
+     "old": "",
+     "new": "            if self._is('Messages'):  # CELL\n                lp = km.longpress\n                km.longpress = False\n                cell_app.messages_key(self, key, lp)\n                return\n",
+     "after": "            if km.longpress and not self._is('Home'):\n                km.longpress = False\n                if key not in (\"468\" if self._is('Tetris') else \"\" if self._in_game() else \"+-\"):\n"
+    },
+    {
+     "before": "                    self.current_view.clear_rect(len(self.current_view.dialed_number))\n            \n                elif key == \"OK\":\n",
+     "old": "                    if not self.bt_handler.is_connected:\n                        self.current_view.write_message_bar(t(\"NO_BT_CONNECTION\"), 2000)\n",
+     "new": "                    if not cell_app.can_call(self):  # CELL\n                        self.current_view.write_message_bar(t(cell_app.no_line_message(self)), 2000)\n",
+     "after": "                        return\n                    if len(self.current_view.dialed_number) > 0:\n                        self.bt_handler.dial(self.current_view.dialed_number)\n"
+    },
+    {
+     "before": "                        self.current_view.write_message_bar(t(\"NO_BT_CONNECTION\"), 2000)\n                        return\n                    if len(self.current_view.dialed_number) > 0:\n",
+     "old": "                        self.bt_handler.dial(self.current_view.dialed_number)\n                        self.current_view.write_message_bar(t(\"DIALING\"))\n",
+     "new": "                        cell_app.dial(self, self.current_view.dialed_number)  # CELL\n",
+     "after": "                    else:\n                        self.current_view.message_bar_timer.deinit()\n                        self.speeddial.load_file()                        \n"
+    },
+    {
+     "before": "                    self.current_view.message_bar_timer.deinit()\n                    self._go('Settings')\n\n",
+     "old": "",
+     "new": "                elif key == \"MIC\":  # CELL: Messages\n                    cell_app.open_messages(self)\n\n",
+     "after": "                elif key == \"BOOK\":\n                    self.current_view.message_bar_timer.deinit()\n                    self._go('PhoneBook')\n"
+    },
+    {
+     "before": "                    self.show_phonebook_page(self.current_view.index)\n                    self.current_view.draw(60)\n                  \n",
+     "old": "",
+     "new": "            elif self._is('Call') and self.active_line == \"CELL\":  # CELL\n                cell_app.call_key(self, key)\n\n",
+     "after": "            elif self._is('Call'): #CALLSCREEN\n                self.stop_sound()\n                self.io.audio_to_bt()\n"
+    },
+    {
+     "before": "                        self._go(number)\n                    elif number == \"no match\":\n                        return\n",
+     "old": "                    elif not self.bt_handler.is_connected:\n                        self.current_view.write_message_bar(t(\"NO_BT_CONNECTION\"), 2000)\n",
+     "new": "                    elif not cell_app.can_call(self):  # CELL\n                        self.current_view.write_message_bar(t(cell_app.no_line_message(self)), 2000)\n",
+     "after": "                    elif self.current_view.confirm_calling:\n                        self.bt_handler.dial(number)\n                        self.current_view.write_message_bar(t(\"DIALING\"))\n"
+    },
+    {
+     "before": "                    elif not self.bt_handler.is_connected:\n                        self.current_view.write_message_bar(t(\"NO_BT_CONNECTION\"), 2000)\n                    elif self.current_view.confirm_calling:\n",
+     "old": "                        self.bt_handler.dial(number)\n                        self.current_view.write_message_bar(t(\"DIALING\"))\n",
+     "new": "                        cell_app.dial(self, number)  # CELL\n",
+     "after": "                    else:\n                        self.current_view.draw(only_cursor=False)\n                        self.current_view.stop_cursor()\n"
+    },
+    {
+     "before": "                    self.phonebook.search(self.current_view.get_query())\n                    self.show_phonebook_matches(amount=3)\n                    self.current_view.draw()\n",
+     "old": "",
+     "new": "\n                elif key == \"#\" and not self.current_view.in_app:  # CELL: text this contact\n                    number = self.current_view.get_number()\n                    if number not in (\"no match\", \"applications\"):\n                        cell_app.open_messages(self, number, self.current_view.get_name())\n",
+     "after": "\n                elif \"2\" <= key <= \"9\":\n                    if self.current_view.in_app or (self.current_view.calls and not self.current_view.confirm_calling):\n"
+    },
+    {
+     "before": "                            self.bt_handler.set_loudspeaker(True)\n                            self.bt_handler.ask_agent(1)\n                            return\n",
+     "old": "                        self.bt_handler.dial(number[1])\n",
+     "new": "                        cell_app.dial(self, number[1])  # CELL\n",
+     "after": "\n            elif self._is('Tetris'): #TETRIS\n                if self.current_view.warning:\n"
+    },
+    {
+     "before": "        \n    def handle_events(self):\n        self.bt_handler.get_event()\n",
+     "old": "",
+     "new": "        self.modem.tick()  # CELL\n",
+     "after": "        self.keyboard_handler()\n        idle()\n        \n"
+    },
+    {
+     "before": "                    self._dt = self.rtc.datetime()\n                self.current_view.update(self._dt, self.time_format)\n                self.bt_handler.get_event()\n",
+     "old": "",
+     "new": "                self.modem.tick()  # CELL\n",
+     "after": "                self.keyboard_handler()\n                self.check_lights()\n                if self.bt_handler.parsing_calls:\n"
+    },
+    {
+     "before": "                self.check_lights()\n                if self.bt_handler.parsing_calls:\n                    self.check_calls_timeout()\n",
+     "old": "                if self.bt_handler.call_status == \"INCOMING\":\n",
+     "new": "                if self.bt_handler.call_status == \"INCOMING\" or self.modem.call_status == \"INCOMING\":  # CELL\n",
+     "after": "                    self.play_ringtone()\n            else:\n                if (self.power_button.startup and self.get_accy.value()) or self.power_button.can_startup():\n"
+    }
+   ]
+  },
+  "Views/settings.py": {
+   "stock_sha256": "c640844ecbb966136d9ebade55cc48738cf68d11cb28fbe290828ba6c034a1e4",
+   "result_sha256": "87d2a158a7a6ad43f3d69f7349ff8d71e93c047b6e7d68761cbb4c017448a457",
+   "hunks": [
+    {
+     "before": "",
+     "old": "#VERSION: 4\n#DATE: 2026-11-04\n",
+     "new": "#VERSION: 4-CELL\n#DATE: 2026-11-28\n",
+     "after": "from Views.view import View\nfrom memory import access_setting\nfrom i18n import t\n"
+    },
+    {
+     "before": "        self.settings = [\n            [\"THEME\", [\"OEM\", \"Sport\", \"Turbo\", fourth_theme]],\n            [\"BLUETOOTH\", [\"BT_DOWNLOAD_PB\", \"BT_DISCONNECT\", \"BT_DELETE_PAIRED\", \"BT_LOUDSPEAKER_MODE\"]],\n",
+     "old": "",
+     "new": "            [\"CELLULAR\", [\"CELL_LINE\", \"CELL_INFO\"]],  # CELL\n",
+     "after": "            [\"TIME\", [\"TIME_SET\", \"TIME_FORMAT\"]],\n            [\"LANGUAGE\", LANGUAGES],\n            [\"GENERAL\", [\"GEN_SPLASHSCREEN\", \"GEN_BRIGHTNESS\", \"GEN_AUTO_OFF\", \"GEN_SPEECH\", \"GEN_UPDATE\"]],\n"
+    }
+   ]
+  },
+  "Views/battery.py": {
+   "stock_sha256": "c34b8b9ec8a460fc147bc09f4812d9acee040e91e00001097e3bb989fd85f47c",
+   "result_sha256": "678d881f6613ac6a3eb18a84b4fa19f320ddc065b03670f7d0c81760f203fda0",
+   "hunks": [
+    {
+     "before": "",
+     "old": "#VERSION: 4\n#DATE: 2026-11-04\n",
+     "new": "#VERSION: 4-CELL\n#DATE: 2026-11-28\n",
+     "after": "from Views.view import View\nfrom machine import ADC, Pin\nfrom memory import access_setting\n"
+    },
+    {
+     "before": "_CALIBRATION = 1.0291\n_V_MIN       = 11\n_V_MAX       = 14.5\n",
+     "old": "",
+     "new": "# CELL: portable 3S Li-ion pack range, used when ignition (ACC) is off\ntry:\n    from cell_config import PACK_V_EMPTY as _P_MIN, PACK_V_FULL as _P_MAX\nexcept ImportError:\n    _P_MIN, _P_MAX = 9.2, 12.2\n",
+     "after": "_COUNTS_PER_VOLT = 65535 / (_VREF * _RATIO)\n_MIN_CAL_SPAN_V  = 1.0\n\n"
+    },
+    {
+     "before": "    def __init__(self, display):\n        super().__init__(display)\n        self._adc          = ADC(Pin(28))\n",
+     "old": "",
+     "new": "        self._accy         = Pin(6, Pin.IN, Pin.PULL_DOWN)  # CELL: ignition sense\n",
+     "after": "        self._last_refresh = 0\n        self.draw_after_clear = self.draw\n        raw12 = access_setting(\"volt_raw_12\")\n"
+    },
+    {
+     "before": "        if fg  is None: fg  = self.cp.get(\"label\")\n        if acc is None: acc = self.cp.get(\"accent\")\n\n",
+     "old": "        pct     = max(0.0, min(1.0, (voltage - _V_MIN) / (_V_MAX - _V_MIN)))\n",
+     "new": "        lo, hi = (_V_MIN, _V_MAX) if self._accy.value() else (_P_MIN, _P_MAX)  # CELL\n        pct     = max(0.0, min(1.0, (voltage - lo) / (hi - lo)))\n",
+     "after": "        fill_h  = round(pct * _FILL_H)\n        empty_h = _FILL_H - fill_h\n\n"
+    }
+   ]
+  },
+  "translations.py": {
+   "stock_sha256": "446681fec92d104e9b2ee0f4894c6d818c4aa44e327d3b923a8c7b7b19a3a3bc",
+   "result_sha256": "97738c3dbe1718980461c52bf9f3c7dd04c598a83492ce1764f3bf22d8dfaf5c",
+   "hunks": [
+    {
+     "before": "",
+     "old": "#VERSION: 4\n#DATE: 2026-11-04\n",
+     "new": "#VERSION: 4-CELL\n#DATE: 2026-11-28\n",
+     "after": "TRANSLATIONS = {\n    \"en\": {\n        \"THEME\": \"Theme\",\n"
+    },
+    {
+     "before": "        \"UPDATING\": \"UPDATING...\",\n        \"SAVED\": \"SAVED\",\n        \"NO_BT_CONNECTION\": \"NO BT CONNECTION\",\n",
+     "old": "",
+     "new": "        # CELL: cellular line + messaging\n        \"CELLULAR\": \"Cellular\",\n        \"CELL_LINE\": \"Call line\",\n        \"CELL_INFO\": \"Network info\",\n        \"LINE_AUTO\": \"LINE: AUTO\",\n        \"LINE_CELL\": \"LINE: CELLULAR\",\n        \"LINE_BT\": \"LINE: BLUETOOTH\",\n        \"NO_SERVICE\": \"NO SERVICE\",\n        \"NO_MODEM\": \"NO MODEM\",\n        \"MODEM_STARTING\": \"MODEM STARTING\",\n        \"SIM_ERROR\": \"SIM ERROR\",\n        \"CALL_FAILED\": \"CALL FAILED\",\n        \"MISSED_CALL\": \"MISSED CALL\",\n        \"SENDING\": \"SENDING...\",\n        \"SENT\": \"SENT\",\n        \"SEND_FAILED\": \"SEND FAILED\",\n        \"T9_NO_DICT\": \"NO T9 DICTIONARY\",\n        \"MSG_NEW\": \"New message\",\n        \"MSG_TO\": \"To:\",\n        \"MSG_EMPTY\": \"No messages yet\",\n        \"MSG_DELETE\": \"DELETE? OK\",\n        \"MSG_SEND_CONFIRM\": \"SEND? OK\",\n        \"MSG_HINT_INBOX\": \"OK Open  # Call  * Delete  C Back\",\n        \"MSG_HINT_THREAD\": \"OK Reply  +/- Scroll  # Call  * Del\",\n        \"MSG_HINT_TO\": \"Type number  OK Next  C Back\",\n        \"MSG_HINT_COMPOSE\": \"OK Send  # Mode  * Next word  C Del\",\n",
+     "after": "        \"DIALING\": \"DIALING...\",\n        \"SOUND_LEVEL\": \"SOUND {}\",\n        \"LOUDSPEAKER_ON\": \"LOUDSPEAKER ON\",\n"
+    }
+   ]
+  }
+ }
+}

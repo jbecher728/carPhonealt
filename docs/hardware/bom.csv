@@ -1,0 +1,24 @@
+group,ref,part,qty,approx_usd_each,notes
+Modem link,U2,"SIMCom A7670SA core board, 23-pin (5-16 V in, 3.3 V TTL, analog audio pins)",1,15,"Americas LTE Cat-1 with voice; avoid 7-pin boards without audio pins"
+Modem link,,LTE antenna IPEX/u.FL (or roof/glass mount + pigtail),1,8,
+Modem link,,Nano SIM with VoLTE,1,0,"T-Mobile or AT&T network in the US"
+Modem link,U1,"SC16IS750 I2C/SPI-to-UART breakout, 3.3 V, 14.7456 MHz",1,7,"A0=A1=GND -> I2C 0x4D"
+Modem link,,30 AWG Kynar wire + heat-shrink,1,5,
+Audio switch,"K1,K2","Omron G6K-2F-Y DC3 DPDT signal relay, 3 V coil",2,5,"~33 mA coil each"
+Audio switch,Q1,2N7002 N-MOSFET SOT-23,1,0.10,
+Audio switch,D3,1N4148W,1,0.05,flyback
+Audio switch,R1,220 ohm resistor,1,0.02,gate
+Audio switch,R2,100 kohm resistor,1,0.02,gate pull-down
+Audio switch,,Proto PCB ~30x20 mm,1,1,
+Car input,F1,2 A fuse (mini-blade or PTC),1,2,
+Car input,TVS1,SMBJ18A TVS diode,1,0.30,
+Car input,"D1,D2",SS54 Schottky 5 A 40 V (or LM74700-Q1 ideal diode modules),2,0.20,diode-OR
+Car input,C1,470 uF 25 V low-ESR electrolytic,1,0.50,near modem VIN
+Battery pack,B1-B3,"Molicel P45B 21700 4.5 Ah",3,6.50,3S1P 9.0-12.6 V ~48 Wh
+Battery pack,BMS,"3S 10 A protection board (HX-3S-01), balance version preferred",1,3,
+Battery pack,CHG,"3S USB-C boost charger 12.6 V (IP2326, 4 A version)",1,4,"~1.5 A charge from 5 V"
+Battery pack,SW1,Slide/toggle switch >=3 A,1,1,
+Battery pack,F2,3 A fuse,1,1,
+Battery pack,,"Nickel strip 0.15 mm, fish paper, Kapton, PVC heat-shrink",1,8,"spot-weld, do not solder cells"
+Battery pack,,XT30 or JST-VH connector pair,1,1,
+Battery pack,,3D-printed battery base/sled,1,0,~66x72x22 mm pack + boards
