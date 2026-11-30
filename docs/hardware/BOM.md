@@ -10,17 +10,26 @@ Prices are rough single-quantity figures (USD, November 2026) to help with budge
 | — | LTE antenna, IPEX/u.FL | 1 | $3–15 | A flexible PCB antenna inside the housing works. A glass- or roof-mount antenna through a u.FL→SMA pigtail is better in a car. |
 | — | Nano SIM with **VoLTE** | 1 | plan | US: T-Mobile or AT&T networks. VoLTE is required for calls. |
 | U1 | **SC16IS750 I²C/SPI-to-UART breakout**, 3.3 V, 14.7456 MHz crystal | 1 | $5–10 | Any generic board works. SparkFun's BOB-09981 is retired. Strap A0 = A1 = GND (I²C address 0x4D). If your crystal is different, set `BRIDGE_XTAL` in `cell_config.py`. |
+| U3 | **74LVC1G17** Schmitt buffer, SOT-23-5 (on a SOT-23 adapter board if hand-soldering) | 1 | $0.30 | Modem TXD → bridge RX. Runs from 3V3; its input tolerates 5.5 V, so the modem's 3.3–4.3 V TTL high can't overdrive the bridge. |
+| C2 | 100 nF ceramic, 0603/0805 | 1 | — | Decoupling at U3 VCC |
+| U4 | **Pololu D36V28F5** 5 V 3.2 A step-down (or any 5 V ≥2 A buck rated ≥30 V in) | 1 | $15 | 12V_SYS → **+5V_MDM** for the modem. Keeps car spikes off the modem board's 5–16 V input and still works at the pack's 9 V cut-off. |
+| C1 | 470 µF 16 V low-ESR electrolytic | 1 | $0.50 | On +5V_MDM at the modem VIN, for its transmit bursts |
 | — | 30 AWG Kynar wire, heat-shrink | — | $5 | For the I²C tap and UART wires |
 
 ## B. Audio switch (calls through the handset)
 
 | Ref | Part | Qty | ≈ Price | Notes |
 |---|---|---|---|---|
-| K1, K2 | **Omron G6K-2F-Y DC3**: DPDT signal relay, 3 V coil, 91 Ω | 2 | $4–7 ea | 10 × 6.5 × 5.2 mm, about 33 mA coil current each. K1 switches the speaker pair and K2 the mic pair. |
-| Q1 | 2N7002 N-MOSFET, SOT-23 | 1 | $0.10 | Drives both relay coils |
+| K1, K2 | **Omron G6K-2F-Y DC4.5**: DPDT signal relay, 4.5 V coil | 2 | $4–7 ea | 10 × 6.5 × 5.2 mm, about 22 mA coil current each, powered from the Pico's VSYS (≈4.7–5 V). K1 switches the speaker pair and K2 the mic pair. Don't use the DC3 version on VSYS: it would be over-driven. |
+| Q1 | **AO3400A** N-MOSFET, SOT-23 | 1 | $0.10 | Drives both coils. Fully on at 2.5 V gate, so the bridge's 3.3 V GPIO switches it cleanly. |
 | D3 | 1N4148W diode | 1 | $0.05 | Flyback diode across the coils |
-| R1 | 220 Ω resistor, 0603/0805 | 1 | — | Gate resistor |
-| R2 | 100 kΩ resistor, 0603/0805 | 1 | — | Gate pull-down, so the relays stay off at boot |
+| R1 | 100 Ω resistor, 0603/0805 | 1 | — | Gate resistor |
+| R2 | 100 kΩ resistor, 0603/0805 | 1 | — | Gate pull-down, so the relays stay off (Bluetooth path) at boot |
+| R3, R4 | 0 Ω links (or a divider) | 2 | — | Modem SPK → amp input. Replace with a divider if call audio is too loud or distorts. |
+| R5 | 2.2 kΩ | 1 | — | Mic bias resistor (electret capsule) |
+| R6 + C3 | 470 Ω + 22 µF 6.3 V | 1 each | — | RC filter that makes a quiet bias supply (VBIAS) from 3V3 |
+| C4, C5 | 1 µF X7R ceramic | 2 | — | AC-couple the biased mic into the modem's MIC± |
+| C6, C7 | 33 pF ceramic (optional) | 2 | — | RF filter on MIC± against GSM/LTE buzz |
 | — | Small proto PCB (~30 × 20 mm) | 1 | $1 | |
 
 ## C. Car power input
@@ -30,7 +39,6 @@ Prices are rough single-quantity figures (USD, November 2026) to help with budge
 | F1 | 2 A fuse (inline mini-blade or PTC) | 1 | $2 | On the switched 12 V feed |
 | TVS1 | SMBJ18A TVS diode | 1 | $0.30 | Clamps automotive voltage spikes |
 | D1, D2 | SS54 Schottky diode (5 A, 40 V) | 2 | $0.20 | Diode-OR between car and pack. Optional upgrade: two **LM74700-Q1 ideal-diode** modules for about 20 mV drop instead of about 0.4 V. |
-| C1 | 470 µF 25 V low-ESR electrolytic | 1 | $0.50 | Close to the modem's VIN, for its transmit bursts |
 
 ## D. Portable battery pack (3S Li-ion)
 
@@ -67,8 +75,18 @@ To measure: put a USB-C power meter or bench supply on 12V_SYS and read the curr
 
 | Group | ≈ Cost |
 |---|---|
-| A. Modem link | $25–45 + SIM plan |
-| B. Audio switch | $10–15 |
+| A. Modem link | $40–60 + SIM plan |
+| B. Audio switch | $10–16 |
 | C. Car input | $5 |
 | D. Portable pack | $35–50 |
-| **All** | **≈ $75–115** |
+| **All** | **≈ $90–130** |
+
+## Option: three-way audio switch (for a new CarPhone board revision)
+
+Sheet 05. Not needed for the relay add-on.
+
+| Ref | Part | Qty | Notes |
+|---|---|---|---|
+| U10 | **TI TS3A5017** dual SP4T analog switch (TSSOP-16) | 1 | Selects Bluetooth, modem, MCU audio or mute for the amp input. Check the function table in the datasheet before laying out. |
+| — | 1 µF X7R coupling capacitors | 4–6 | Each source and the output AC-coupled; the switch sits at a mid-rail bias |
+| — | 2 × 100 kΩ divider + 10 µF | 1 set | Mid-rail bias (VMID) |

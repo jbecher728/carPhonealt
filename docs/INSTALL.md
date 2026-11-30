@@ -49,6 +49,10 @@ Words you spell in **Abc** mode are learned (saved to `/t9user.txt`) and offered
 
 **During a cellular call:** OK answers, C hangs up or rejects, 0–9 \* # send tones, + / − change volume, MIC mutes.
 
+**Call audio settings** (`cell_config.py`):
+- `CALL_VOLUME`: starting earpiece level. The range is read from the modem at start-up (`AT+CLVL=?`), so any value is clamped to what your modem supports.
+- `MIC_GAIN`, `OUT_GAIN`: leave as `None` to keep the modem's defaults. If the far end hears echo, lower the volume first, then try a lower `OUT_GAIN`; if they hear you too quietly, raise `MIC_GAIN`. Check the allowed range with `AT+CMICGAIN=?` / `AT+COUTGAIN=?` on your modem.
+
 ## Limits to know about
 
 - **Calls on US networks require VoLTE.** SIMCom says the whole A7670 series supports it, but one user reported an A7670SA that only made calls on 2G. Test calling first with your SIM.
@@ -63,7 +67,9 @@ Words you spell in **Abc** mode are learned (saved to `/t9user.txt`) and offered
 | Screen says | Check |
 |---|---|
 | NO MODEM | Bridge wiring, I²C address and power. The serial console prints `CELL: no SC16IS750 bridge found`. |
-| MODEM STARTING (stays) | TX/RX swapped, 1.8 V levels, wrong `BRIDGE_XTAL`, modem not powered or PWRKEY not grounded |
+| MODEM STARTING (stays) | TX/RX swapped, U3 buffer missing power, wrong `BRIDGE_XTAL`, no 5 V from U4, or the board doesn't auto-start with PWRKEY grounded (see the hardware guide) |
+| Call connects but silent | Relays not clicking (VSYS, Q1, `AUDIO_GPIO`), or K1/K2 wired into the wrong trace |
+| Echo on the other end | Lower the call volume, then `OUT_GAIN` |
 | NO SERVICE | Antenna, SIM activated, band support, carrier |
 | SIM ERROR | The SIM has a PIN lock. Remove it in a phone first |
 | CALL FAILED | Probably no VoLTE (SIM7670NA, or VoLTE not active on your plan) |

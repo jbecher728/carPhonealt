@@ -59,13 +59,13 @@ The builder checks that your stock files are the V4 release from **2026-11-04**,
 
 | Block | Part |
 |---|---|
-| LTE modem | SIMCom **A7670SA** 23-pin core board (5–16 V in, analog audio) |
-| Serial port | **SC16IS750** I²C-to-UART bridge on the existing I²C bus (the Pico 2 has no free UART pins) |
-| Audio switch | 2 × **Omron G6K-2F-Y** DPDT relays + 2N7002 |
+| LTE modem | SIMCom **A7670SA** 23-pin core board (analog audio), fed by its own **5 V buck** |
+| Serial port | **SC16IS750** I²C-to-UART bridge on the existing I²C bus (the Pico 2 has no free UART pins), with a 74LVC1G17 level buffer |
+| Audio switch | 2 × **Omron G6K-2F-Y DC4.5** DPDT relays + AO3400A, between the Bluetooth module and the CarPhone's amp, with its own mic bias. Option for a new board: one TS3A5017 three-way switch |
 | Power | Diode-OR of car 12 V and a **3S Molicel P45B** pack with a BMS and USB-C 12.6 V charger |
 
-📐 Schematics, build order and safety notes: **[docs/hardware/README.md](docs/hardware/README.md)**
-🧾 Parts list with costs (≈ $75–115 total): **[docs/hardware/BOM.md](docs/hardware/BOM.md)**
+📐 Schematics (6 sheets incl. a full pin-by-pin add-on board and net list), build order and safety notes: **[docs/hardware/README.md](docs/hardware/README.md)**
+🧾 Parts list with costs (≈ $90–130 total): **[docs/hardware/BOM.md](docs/hardware/BOM.md)**
 
 ## Repo layout
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## V4-CELL 0.6: 2026-11-30
+
+### Hardware
+- New **5 V buck (U4, Pololu D36V28F5)** for the modem, so car spikes can't reach its 5–16 V input. C1 moves to the 5 V side.
+- New **74LVC1G17 buffer (U3)** between the modem's TXD (3.3–4.3 V TTL) and the 3.3 V bridge
+- Relays now **G6K-2F-Y DC4.5** on VSYS, driven by an AO3400A; mic path gets its own bias network (R5, R6, C3–C7)
+- Sheet 04: the complete add-on board, every pin, plus a generated `NETLIST.md` with a dangling-net check
+- Sheet 05: three-way TS3A5017 switch option for a future CarPhone board
+- Hardware guide: how voice is handled, where to cut in, and open questions
+- PWRKEY note corrected: never drive K from VIN
+
+### Firmware
+- Reads the modem's volume range (`AT+CLVL=?`) and clamps + / − to it
+- New `CALL_VOLUME`, `MIC_GAIN`, `OUT_GAIN` settings
+- Call audio is switched in while dialling, so ringback is heard; the ringtone of an incoming call still plays through the MCU path
+
 ## V4-CELL 0.5: 2026-11-30
 
 - Hardware notes from 80s Engineering's build photos. The CarPhone runs on a **Raspberry Pi Pico 2 (RP2350)**, not an RP2040; it has a Feasycom FSC-BT10xx Bluetooth module and a Visaton K 40 SQ 8 Ω speaker.

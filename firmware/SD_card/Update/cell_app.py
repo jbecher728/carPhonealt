@@ -200,13 +200,29 @@ def show_contact(app):
     app.current_view.display_contact(m.contact_name)
 
 
+def route_audio(app, on):
+    """Relays first (3 ms operate time), then the board's own MCU/BT selector.
+
+    The relays sit on the Bluetooth branch of that selector, so 'BT' on the
+    selector carries the modem's voice whenever the relays are energised."""
+    m = app.modem
+    if on:
+        app.stop_sound()
+        m.set_audio(True)
+        time.sleep_ms(10)
+        app.io.audio_to_bt()
+    else:
+        m.set_audio(False)
+        time.sleep_ms(10)
+        app.io.audio_to_bt()
+
+
 def on_status(app, code):
     m = app.modem
     if code == 3:
         if app.active_line == "CELL":
             app.stop_sound()
-            m.set_audio(False)
-            app.io.audio_to_bt()
+            route_audio(app, False)
             app.active_line = None
             if app._is('Call'):
                 app._go_home()
@@ -216,6 +232,7 @@ def on_status(app, code):
         if not app._is('Call'):
             app._go('Call')
         show_contact(app)
+        route_audio(app, True)          # hear the network's ringback tone
     elif code == 5:
         if app.bt_handler.call_status != "STANDBY":
             return                      # already on a Bluetooth call
@@ -234,10 +251,7 @@ def on_status(app, code):
             app.current_view.clear_message_bar()
             app.current_view.start_elapsed_timer()
             show_contact(app)
-        app.stop_sound()
-        time.sleep_ms(200)
-        app.io.audio_to_bt()
-        m.set_audio(True)
+        route_audio(app, True)
 
 
 def on_number(app):

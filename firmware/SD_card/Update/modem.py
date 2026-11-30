@@ -128,6 +128,8 @@ class Modem:
         self.contact_name = None
         self.mic_muted = False
         self.volume = cfg.CALL_VOLUME
+        self.vol_min = 0
+        self.vol_max = 5
         self.audio_on = False
         self._rejected = False
 
@@ -394,9 +396,9 @@ class Modem:
 
     def _init_modem(self):
         for c in ("ATE0", "AT+CMEE=2", "AT+CLIP=1", "AT+CMGF=1", 'AT+CSCS="IRA"',
-                  "AT+CSDH=1", "AT+CNMI=2,1,0,0,0", "AT+CVHU=0",
-                  "AT+CLVL=%d" % self.volume):
+                  "AT+CSDH=1", "AT+CNMI=2,1,0,0,0", "AT+CVHU=0"):
             self.cmd(c, 1500)
+        self._init_audio()
         self.cmd('AT+CPMS="SM","SM","SM"', 3000)
         ok, lines = self.cmd("AT+CPIN?", 2000)
         self.sim = "READY" if (ok and lines and b"READY" in lines[0]) else \
@@ -497,6 +499,23 @@ class Modem:
             self.call_number = ""
             self.contact_name = None
 
+    def _init_audio(self):
+        """Read the modem's real volume range, then apply volume and gains."""
+        ok, lines = self.cmd("AT+CLVL=?", 1500)
+        if ok and lines:
+            s = _dec(lines[0])
+            try:
+                lo, hi = s[s.index("(") + 1:s.index(")")].split("-")
+                self.vol_min, self.vol_max = int(lo), int(hi)
+            except (ValueError, IndexError):
+                pass
+        self.volume = max(self.vol_min, min(self.vol_max, self.volume))
+        self.cmd("AT+CLVL=%d" % self.volume, 1500)
+        if cfg.MIC_GAIN is not None:
+            self.cmd("AT+CMICGAIN=%d" % cfg.MIC_GAIN, 1500)
+        if cfg.OUT_GAIN is not None:
+            self.cmd("AT+COUTGAIN=%d" % cfg.OUT_GAIN, 1500)
+
     def _poll_calls(self):
         ok, lines = self.cmd("AT+CLCC", 1500)
         if not ok:
@@ -557,7 +576,7 @@ class Modem:
             self.cmd("AT+VTS=%s" % key, 2000)
 
     def adjust_sound(self, key):
-        self.volume = max(0, min(5, self.volume + (1 if key == "+" else -1)))
+        self.volume = max(self.vol_min, min(self.vol_max, self.volume + (1 if key == "+" else -1)))
         self.cmd("AT+CLVL=%d" % self.volume, 1000)
         return self.volume
 

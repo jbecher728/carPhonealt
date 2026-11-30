@@ -26,8 +26,15 @@ PWRKEY_ACTIVE_HIGH = True     # True if the GPIO drives a transistor that pulls 
 AUDIO_GPIO = 1
 AUDIO_ACTIVE_HIGH = True
 
-# Modem earpiece volume (0-5) and mic gain used for calls.
+# Call audio. CALL_VOLUME is the modem's AT+CLVL level; the driver reads the
+# modem's real range (AT+CLVL=?) at start-up and clamps to it.
 CALL_VOLUME = 4
+# Optional SIMCom gain trims (AT+CMICGAIN / AT+COUTGAIN, see the A76XX AT
+# manual section 7.2). None = leave the modem's defaults. Tune these once on
+# the real hardware if the far end hears echo (lower OUT_GAIN or MIC_GAIN) or
+# you are too quiet.
+MIC_GAIN = None
+OUT_GAIN = None
 
 # Which line places outgoing calls: "AUTO" (cellular when it has service,
 # Bluetooth otherwise), "CELL" or "BT". Changeable in Settings > Cellular.

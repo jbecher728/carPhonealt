@@ -73,7 +73,9 @@ class FakeModem:
         if self.echo:
             self.emit(c + "\r")
         ok = lambda: self.urc("OK")
-        if c == "AT" or c in ("AT&W", "AT+CMEE=2", "AT+CLIP=1", "AT+CMGF=1", 'AT+CSCS="IRA"',
+        if c == "AT+CLVL=?":
+            self.urc("+CLVL: (0-7)"); ok()
+        elif c == "AT" or c in ("AT&W", "AT+CMEE=2", "AT+CLIP=1", "AT+CMGF=1", 'AT+CSCS="IRA"',
                              "AT+CSDH=1", "AT+CNMI=2,1,0,0,0", "AT+CVHU=0") or c.startswith("AT+CLVL") \
                 or c.startswith("AT+CMUT") or c.startswith("AT+VTS"):
             ok()
@@ -204,7 +206,9 @@ spin(8000)
 assert m.state == "READY", m.state
 assert MODEM.baud == 9600, "modem not moved to 9600"
 assert ("ready",) in events
-print("boot OK  (log:", MODEM.log[:4], "...)")
+assert (m.vol_min, m.vol_max) == (0, 7), (m.vol_min, m.vol_max)
+assert "AT+CLVL=4" in MODEM.log and not any(c.startswith("AT+CMICGAIN") for c in MODEM.log)
+print("boot OK  (log:", MODEM.log[:4], "...)  volume range", m.vol_min, "-", m.vol_max)
 
 spin(1000)
 assert m.registered and m.operator == "T-Mobile" and m.signal_strength == 4, (m.registered, m.operator, m.signal_strength)
@@ -246,7 +250,9 @@ MODEM.urc("VOICE CALL: BEGIN")
 spin(1000)
 assert m.call_status == "ACTIVE" and ("status", 6) in events
 m.play_dtmf("5"); assert "AT+VTS=5" in MODEM.log
-m.adjust_sound("+"); m.mute_mic(); assert m.mic_muted
+for _ in range(6): m.adjust_sound("+")
+assert m.volume == 7 and MODEM.log[-1] == "AT+CLVL=7", (m.volume, MODEM.log[-1])
+m.mute_mic(); assert m.mic_muted
 m.end_call()
 spin(1000)
 assert m.call_status == "STANDBY" and events[-1] == ("status", 3), events[-3:]

@@ -153,6 +153,7 @@ assert MODEM.log[-1].startswith("ATD5551234567") or "ATD+15551234567;" in MODEM.
 spin(100)
 assert app._is("Call") and app.active_line == "CELL", type(app.current_view).__name__
 assert app.current_view.contact == "Mom", app.current_view.contact
+assert m.audio_on, "audio must be routed while dialing so ringback is heard"
 MODEM.calls[0][2] = 0; MODEM.urc("VOICE CALL: BEGIN"); spin(1000)
 assert m.audio_on, "audio not switched to modem"
 cell_app.call_key(app, "C"); spin(1000)
@@ -163,7 +164,8 @@ print("call from Messages OK")
 MODEM.calls = [[1, 1, 4, "+15559876543"]]
 MODEM.urc("RING"); MODEM.urc('+CLIP: "+15559876543",145'); spin(300)
 assert app._is("Call") and app.current_view.contact == "Jay Work", app.current_view.contact
-cell_app.call_key(app, "OK"); spin(1000); assert m.call_status == "ACTIVE"
+assert not m.audio_on, "while ringing, relays stay off (ringtone plays through the MCU path)"
+cell_app.call_key(app, "OK"); spin(1000); assert m.call_status == "ACTIVE" and m.audio_on
 MODEM.calls = []; MODEM.urc("NO CARRIER"); spin(500)
 assert app._is("Home")
 print("incoming call OK")
