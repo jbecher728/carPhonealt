@@ -6,18 +6,27 @@ This repo has a **complete, ready-to-install SD card build** (`firmware/SD_card/
 
 ![System overview](docs/hardware/schematics/00_system.svg)
 
-> **Status:** the built firmware compiles for the CarPhone's RP2040 and passes simulated tests (modem, T9, screens). It **hasn't run on real hardware yet**, and the hardware is a reference design. Expect bugs and please report them.
+> **Status:** the built firmware compiles for the CarPhone's Raspberry Pi Pico 2 (RP2350) and passes simulated tests (modem, T9, screens). It **hasn't run on real hardware yet**, and the hardware is a reference design. Expect bugs and please report them.
+
+## Downloads
+
+| Package | What it is | Use it if |
+|---|---|---|
+| **[CarPhone_V4_CELL_full_SD.zip](https://github.com/jbecher728/carphonealt/raw/main/dist/CarPhone_V4_CELL_full_SD.zip)** | Complete SD card: stock V4 software + CarPhone-alt, ready to copy | You just want to install it |
+| **[carPhonealt_addons_builder.zip](https://github.com/jbecher728/carphonealt/raw/main/dist/carPhonealt_addons_builder.zip)** | Add-ons, recorded edits and the builder (no stock files) | You want to change `cell_config.py`, build against a newer stock release, or develop |
+
+Both are built from the same source and produce byte-identical firmware. The same files are also browsable in [`firmware/SD_card/`](firmware/SD_card/) and [`addons/`](addons/).
 
 ## Install
 
-**Option A: ready to install.** [Download this repo](https://github.com/jbecher728/carphonealt/archive/refs/heads/main.zip), copy everything inside `firmware/SD_card/` onto the CarPhone's SD card, then run **Settings > General > Update** on the phone.
+**Option A: ready to install.** Download **CarPhone_V4_CELL_full_SD.zip**, copy everything inside `SD_card/` onto the CarPhone's SD card, then run **Settings > General > Update** on the phone.
 
 **Option B: build it yourself**, for example after editing `addons/Update/cell_config.py` or on a newer stock release:
 
 ```bash
 python tools/build_firmware.py V4_software.zip      # → CarPhone_V4_CELL_SD.zip
 # leave out the zip and it downloads the official V4 software
-# optional: pip install mpy-cross   (adds an RP2040 compile check)
+# optional: pip install mpy-cross   (adds a Pico 2 / RP2350 compile check)
 ```
 
 Full guide: **[docs/INSTALL.md](docs/INSTALL.md)**
@@ -33,7 +42,7 @@ The builder checks that your stock files are the V4 release from **2026-11-04**,
 | 🔢 **T9 predictive text** | 20,000-word dictionary read from the SD card, with next-word cycling, multi-tap ABC and 123 modes, hold-for-digit, and learning of words you spell out. |
 | 👤 **Caller names** | Taken from the phonebook downloaded over Bluetooth |
 | 🔋 **Portable mode** | 3S 21700 pack (~48 Wh) with USB-C charging. The Battery app switches to the pack's voltage scale off ignition. |
-| 🧠 **Memory-conscious** | The modem code loads only if its adapter is present. The modem driver reads into fixed buffers, so it doesn't fragment the RP2040's small heap. |
+| 🧠 **Memory-conscious** | The modem code loads only if its adapter is present. The modem driver reads into fixed buffers, so it doesn't fragment the Pico 2's heap. |
 
 ## Keys at a glance
 
@@ -51,7 +60,7 @@ The builder checks that your stock files are the V4 release from **2026-11-04**,
 | Block | Part |
 |---|---|
 | LTE modem | SIMCom **A7670SA** 23-pin core board (5–16 V in, analog audio) |
-| Serial port | **SC16IS750** I²C-to-UART bridge on the existing I²C bus (the RP2040 has no free UART pins) |
+| Serial port | **SC16IS750** I²C-to-UART bridge on the existing I²C bus (the Pico 2 has no free UART pins) |
 | Audio switch | 2 × **Omron G6K-2F-Y** DPDT relays + 2N7002 |
 | Power | Diode-OR of car 12 V and a **3S Molicel P45B** pack with a BMS and USB-C 12.6 V charger |
 
@@ -61,6 +70,7 @@ The builder checks that your stock files are the V4 release from **2026-11-04**,
 ## Repo layout
 
 ```
+dist/                   The two download zips (full SD card · add-ons + builder)
 firmware/SD_card/       Complete SD card build, ready to copy onto the card
 addons/Update/          New CarPhone files (MicroPython)
   modem.py              A7670/SIM7670 driver: calls, texts, network
@@ -81,7 +91,8 @@ tests/                  CPython tests with a simulated modem and display
 
 ```bash
 pip install mpy-cross wordfreq
-python tools/build_firmware.py V4_software.zip --dir firmware/SD_card   # refresh the build
+python tools/build_firmware.py V4_software.zip --dir firmware/SD_card --out dist/CarPhone_V4_CELL_full_SD.zip
+python tools/make_dist.py            # refresh dist/carPhonealt_addons_builder.zip
 python tests/test_t9.py && python tests/test_modem.py && python tests/test_ui.py
 python tools/draw_schematics.py docs/hardware/schematics
 python tools/build_t9_dict.py addons/T9/en.t9 20000

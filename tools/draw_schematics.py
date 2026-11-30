@@ -159,7 +159,7 @@ def box(x, y, w, h, t, c="ink"):
 box(30, 70, 190, 70, "Car 12 V\nfused, + ACC/ignition")
 box(30, 220, 190, 90, "Portable pack\n3S 21700 + BMS\nUSB-C charger")
 box(290, 150, 150, 70, "Diode-OR\n12V_SYS")
-box(520, 60, 260, 110, "CarPhone main board\nRP2040 · display · keypad\nBT module · SD card")
+box(520, 60, 260, 110, "CarPhone main board\nPico 2 (RP2350) · display · keypad\nFSC-BT10xx BT · SD card")
 box(520, 250, 200, 70, "SC16IS750\nI2C → UART bridge")
 box(800, 250, 200, 80, "A7670SA core board\nLTE Cat-1 modem\n5-16 V in")
 box(800, 380, 200, 60, "LTE antenna\n+ nano SIM")
@@ -183,15 +183,15 @@ s.save("00_system.svg")
 # 01 - modem link
 # =============================================================================
 s = Sheet(1200, 580, "Sheet 01 - Modem link (I2C → UART → A7670SA)")
-cp = s.module(40, 90, 220, "CarPhone main board",
-              right=[("GP0 / SDA", "dig"), ("GP1 / SCL", "dig"), ("3V3", "3v3"), ("GND", "gnd")])
+cp = s.module(40, 90, 230, "CarPhone · Pico 2 pins",
+              right=[("GP0 / SDA  (pin 1)", "dig"), ("GP1 / SCL  (pin 2)", "dig"), ("3V3 OUT  (pin 36)", "3v3"), ("GND  (pin 3)", "gnd")])
 br = s.module(470, 90, 230, "U1  SC16IS750 breakout",
               left=[("SDA", "dig"), ("SCL", "dig"), ("VDD (3.3 V)", "3v3"), ("GND", "gnd"), ("A0", "gnd"), ("A1", "gnd")],
               right=[("TX", "dig"), ("RX", "dig"), ("GPIO1", "dig"), ("GPIO0", "dig"), ("RTS", "dig"), ("CTS", "dig")])
 md = s.module(930, 90, 240, "U2  A7670SA core board",
               left=[("RXD", "dig"), ("TXD", "dig"), ("K / PWRKEY", "gnd"), ("VIN 5-16 V", "12v"), ("GND", "gnd")],
               right=[])
-for a, b, c in (("GP0 / SDA", "SDA", "dig"), ("GP1 / SCL", "SCL", "dig"), ("3V3", "VDD (3.3 V)", "3v3"), ("GND", "GND", "gnd")):
+for a, b, c in (("GP0 / SDA  (pin 1)", "SDA", "dig"), ("GP1 / SCL  (pin 2)", "SCL", "dig"), ("3V3 OUT  (pin 36)", "VDD (3.3 V)", "3v3"), ("GND  (pin 3)", "GND", "gnd")):
     s.line([cp[a], br[b]], c, 2)
 s.text(290, 66, "bus also carries TCA9555 keypad expander (0x20)\nand DS3231 RTC (0x68) - existing pull-ups are fine", 12, color=COL["note"])
 for p in ("A0", "A1"):
@@ -276,7 +276,7 @@ s.save("02_power.svg")
 # =============================================================================
 # 03 - audio switch
 # =============================================================================
-s = Sheet(1200, 620, "Sheet 03 - Audio switch (handset → modem during cellular calls)")
+s = Sheet(1200, 640, "Sheet 03 - Audio switch (amp input + mic → modem during cellular calls)")
 # driver
 y = 300
 s.net(110, y, "AUDIO_SW", "dig"); s.text(30, y + 22, "(U1 GPIO1)", 11, color=COL["note"])
@@ -308,18 +308,19 @@ s.line([(gx + 40, cy - 100), (420, cy - 100)], "3v3"); s.net(gx + 40, cy - 100, 
 s.text(30, 520, "K1, K2 = Omron G6K-2F-Y DC3 (DPDT, 3 V coil, 91 Ω ≈ 33 mA each).\nQ1 sinks both coils (~70 mA); the bridge GPIO only drives the gate.", 12, color=COL["note"])
 
 # contacts
-X = 640
+X = 700
 rows = [("K1a", "SPK+"), ("K1b", "SPK−"), ("K2a", "MIC+"), ("K2b", "MIC−")]
 for i, (k, sig) in enumerate(rows):
     yy = 120 + i * 110
-    s.text(X - 120, yy + 5, "handset " + sig, 13, "end", COL["aud"], "bold")
+    s.text(X - 120, yy + 5, ("amp input " if sig.startswith("SPK") else "mic ") + sig, 13, "end", COL["aud"], "bold")
     s.line([(X - 115, yy), (X, yy)], "aud"); s.dot(X, yy, "aud")
     s.line([(X, yy), (X + 52, yy - 18)], "aud", 3)               # blade at rest (NC)
     s.dot(X + 60, yy - 22, "aud"); s.dot(X + 60, yy + 22, "aud")
     s.line([(X + 60, yy - 22), (X + 160, yy - 22)], "aud"); s.text(X + 168, yy - 17, "BT module " + sig + "   (NC - normal)", 12)
     s.line([(X + 60, yy + 22), (X + 160, yy + 22)], "aud"); s.text(X + 168, yy + 27, "A7670 " + sig + "   (NO - cell call)", 12)
     s.text(X + 20, yy + 42, k, 11, color=COL["note"])
-s.text(X - 115, 560, "'Handset' = where the BT module's speaker/mic lines meet the CarPhone's amplifier input and microphone.\n"
-       "Cut those traces/wires and route them through the relays.  Identify them on your board before cutting.", 12, color=COL["note"])
+s.text(X - 115, 556, "Amp input SPK± = the CarPhone AMPLIFIER INPUT (where the BT module's speaker output arrives).\n"
+       "Never switch the 8 Ω Visaton speaker wires: the A7670 output needs a ≥32 Ω load.\n"
+       "Mic MIC± = the microphone lines going into the BT module.  Identify both before cutting.", 12, color=COL["note"])
 s.save("03_audio_switch.svg")
 print("schematics written to", OUT)

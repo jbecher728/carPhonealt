@@ -1,5 +1,6 @@
 build/
 *.zip
+!dist/*.zip
 __pycache__/
 *.pyc
 *.mpy

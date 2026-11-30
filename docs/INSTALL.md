@@ -6,7 +6,7 @@ Hardware settings (adapter address, crystal, audio-switch GPIO, battery voltage 
 
 1. Back up your SD card.
 2. Get a ready-to-install SD card build one of two ways:
-   - **Ready-made:** use `firmware/SD_card/` from this repo.
+   - **Ready-made:** download `dist/CarPhone_V4_CELL_full_SD.zip` from this repo (or use `firmware/SD_card/`).
    - **Build it yourself** (after changing `cell_config.py`, or for a newer stock release): download the official [V4 software](https://80s.engineering/products/the-carphone) from 80s Engineering, then run
      `python tools/build_firmware.py V4_software.zip`
      This writes `CarPhone_V4_CELL_SD.zip`. Leave out the zip path and the script downloads the official software itself.
@@ -54,7 +54,7 @@ Words you spell in **Abc** mode are learned (saved to `/t9user.txt`) and offered
 - **Calls on US networks require VoLTE.** SIMCom says the whole A7670 series supports it, but one user reported an A7670SA that only made calls on 2G. Test calling first with your SIM.
 - Texts are **plain text, up to 160 characters**. Emoji and other characters outside ASCII show as `?`. Long incoming texts that arrive in several parts show up as separate messages. There's no MMS or group texting.
 - Messages are kept on the phone's flash: 30 conversations, about 60 messages each.
-- The CarPhone's RP2040 has very little RAM. To save memory, the modem code loads only if the adapter is found on the bus at startup, and message storage loads only when needed. The modem driver reads into fixed buffers allocated once, so its background polling doesn't fragment memory. To check headroom, run `import gc; gc.collect(); print(gc.mem_free())` from the USB serial console and compare against the stock software.
+- The CarPhone's Pico 2 (RP2350, 520 KB RAM) has far more room than an original Pico, but MicroPython still runs out if memory gets fragmented. To save memory, the modem code loads only if the adapter is found on the bus at startup, and message storage loads only when needed. The modem driver reads into fixed buffers allocated once, so its background polling doesn't fragment memory. To check headroom, run `import gc; gc.collect(); print(gc.mem_free())` from the USB serial console and compare against the stock software.
 - The T9 word list comes from the [wordfreq](https://github.com/rspeer/wordfreq) project (data licensed CC BY-SA 4.0). `tools/build_t9_dict.py` rebuilds it.
 - Wiring, parts and battery: see [hardware/README.md](hardware/README.md).
 

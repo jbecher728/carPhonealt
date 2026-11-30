@@ -13,7 +13,7 @@ What it does:
   2. adds the CarPhone-alt files from addons/Update and addons/T9
   3. applies the recorded edits (patches/*.json) to the stock files they touch
   4. checks every result against the expected SHA-256 and, if mpy-cross is
-     installed, compiles every .py file for the RP2040 as a syntax check
+     installed, compiles every .py file for the CarPhone's Pico 2 (RP2350) as a syntax check
   5. writes a zip whose contents go straight onto the SD card
 
 Needs only Python 3.8+. Optional: pip install mpy-cross
@@ -102,7 +102,7 @@ def sha(path):
         return hashlib.sha256(f.read()).hexdigest()
 
 
-def build(stock_root, out_dir, strict=True):
+def build(stock_root, out_dir, strict=True, arch="armv7emsp"):
     if os.path.exists(out_dir):
         shutil.rmtree(out_dir)
     shutil.copytree(stock_root, out_dir, ignore=shutil.ignore_patterns("__pycache__", "._*", ".DS_Store"))
@@ -156,12 +156,12 @@ def build(stock_root, out_dir, strict=True):
             for fn in files:
                 if fn.endswith(".py"):
                     n += 1
-                    r = subprocess.run([mpy, "-march=armv6m", "-o", tmp, os.path.join(dirpath, fn)],
+                    r = subprocess.run([mpy, "-march=" + arch, "-o", tmp, os.path.join(dirpath, fn)],
                                        capture_output=True, text=True)
                     if r.returncode:
                         bad += 1
                         log("FAIL", fn, r.stderr.strip())
-        log("%d files compiled for RP2040, %d failed" % (n, bad))
+        log("%d files compiled (%s), %d failed" % (n, arch, bad))
         if bad:
             raise BuildError("compile errors")
 
@@ -180,12 +180,14 @@ def main():
     ap.add_argument("--out", default="CarPhone_V4_CELL_SD.zip", help="output zip")
     ap.add_argument("--dir", help="also leave the built SD card files in this folder")
     ap.add_argument("--force", action="store_true", help="patch even if stock files differ from V4 2026-11-04")
+    ap.add_argument("--arch", default="armv7emsp",
+                    help="mpy-cross arch for the compile check: armv7emsp = Pico 2 / RP2350 (default), armv6m = original Pico / RP2040")
     a = ap.parse_args()
     work = tempfile.mkdtemp(prefix="carphone_build_")
     try:
         stock = get_stock(a.stock, work)
         out_dir = a.dir or os.path.join(work, "SD_card")
-        build(stock, out_dir, strict=not a.force)
+        build(stock, out_dir, strict=not a.force, arch=a.arch)
         print("[4/4] packaging")
         zip_dir(out_dir, a.out)
         log("wrote", a.out)

@@ -47,7 +47,7 @@ Prices are rough single-quantity figures (USD, November 2026) to help with budge
 
 ## E. Already in the CarPhone (no purchase)
 
-RP2040 main board, ST7789 display, TCA9555 keypad expander (0x20), DS3231 RTC (0x68), Bluetooth module, SD card, speaker and mic.
+Main board with a **Raspberry Pi Pico 2 (RP2350)**, ST7789 display, TCA9555 keypad expander (0x20), DS3231 RTC (0x68), **Feasycom FSC-BT10xx** Bluetooth module, 12 V buck regulator with TVS, SD card, **Visaton K 40 SQ 8 Ω** speaker and mic.
 
 ---
 
