@@ -92,7 +92,7 @@ If 80s Engineering builds the modem into a future board, relays aren't needed. S
 | H | L | S3: MCU audio (ringtones, music, key beeps) |
 | H | H | S4: mute (tied to mid-rail) |
 
-All sources are AC-coupled and the switch sits at a mid-rail bias (VMID), because analog switches can't pass signals below their ground. The mic needs no switch on a new board: one bias network, AC-coupled into both the Feasycom and the A7670 mic inputs, with the unused chip simply ignoring it. Check the function table against the current TI datasheet before layout.
+Every source already swings inside 0–3.3 V (the Feasycom and A7670 outputs are biased around their own mid-rail), so the switch passes them directly and only its outputs are AC-coupled into the amp. VMID (a 10 kΩ/10 kΩ divider with 10 µF) is the quiet reference for mute and for the unused leg of the single-ended MCU audio. The mic needs no switch on a new board: one bias network, AC-coupled into both the Feasycom and the A7670 mic inputs, with the unused chip simply ignoring it. Check the function table against the current TI datasheet before layout.
 
 ## Open questions
 

@@ -88,5 +88,6 @@ Sheet 05. Not needed for the relay add-on.
 | Ref | Part | Qty | Notes |
 |---|---|---|---|
 | U10 | **TI TS3A5017** dual SP4T analog switch (TSSOP-16) | 1 | Selects Bluetooth, modem, MCU audio or mute for the amp input. Check the function table in the datasheet before laying out. |
-| — | 1 µF X7R coupling capacitors | 4–6 | Each source and the output AC-coupled; the switch sits at a mid-rail bias |
-| — | 2 × 100 kΩ divider + 10 µF | 1 set | Mid-rail bias (VMID) |
+| — | 1 µF X7R coupling capacitors | 2 | Output (1D, 2D) AC-coupled into the amp input |
+| — | 2 × 10 kΩ divider + 10 µF | 1 set | Mid-rail reference (VMID) for mute and the MCU audio's unused leg |
+| — | 100 nF ceramic | 1 | U10 V+ decoupling |
