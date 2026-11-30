@@ -2,22 +2,25 @@
 
 **Add-ons and a hardware upgrade for the [80s Engineering CarPhone](https://80s.engineering/products/the-carphone).** They give the phone its own LTE line, so it can make calls and send texts **without a phone in the car**, with old-school **T9 texting** and an optional **portable battery**.
 
-This repo holds **only the CarPhone-alt add-ons**. A builder script combines them with the **official V4 software from 80s Engineering** to produce a ready-to-install SD card. None of 80s Engineering's files are stored here.
+This repo has a **complete, ready-to-install SD card build** (`firmware/SD_card/`), the **add-ons** it's made from, and a **builder** that rebuilds it from the official V4 software. 80s Engineering, who make the CarPhone, have given permission to open-source the software; see [NOTICE.md](NOTICE.md).
 
 ![System overview](docs/hardware/schematics/00_system.svg)
 
 > **Status:** the built firmware compiles for the CarPhone's RP2040 and passes simulated tests (modem, T9, screens). It **hasn't run on real hardware yet**, and the hardware is a reference design. Expect bugs and please report them.
 
-## Build & install
+## Install
+
+**Option A: ready to install.** [Download this repo](https://github.com/jbecher728/carphonealt/archive/refs/heads/main.zip), copy everything inside `firmware/SD_card/` onto the CarPhone's SD card, then run **Settings > General > Update** on the phone.
+
+**Option B: build it yourself**, for example after editing `addons/Update/cell_config.py` or on a newer stock release:
 
 ```bash
-# 1. get the official V4_software.zip from 80s Engineering (or let the script download it)
-# 2. build the SD card
 python tools/build_firmware.py V4_software.zip      # → CarPhone_V4_CELL_SD.zip
+# leave out the zip and it downloads the official V4 software
 # optional: pip install mpy-cross   (adds an RP2040 compile check)
 ```
 
-Then copy everything inside `SD_card/` onto the CarPhone's SD card and run **Settings > General > Update** on the phone. Full guide: **[docs/INSTALL.md](docs/INSTALL.md)**
+Full guide: **[docs/INSTALL.md](docs/INSTALL.md)**
 
 The builder checks that your stock files are the V4 release from **2026-11-04**, applies the recorded edits ([patches/](patches/)), adds the files from [addons/](addons/), verifies every checksum and compile-checks the result. If 80s Engineering releases a newer version, the edits may need refreshing; `--force` tries anyway.
 
@@ -58,6 +61,7 @@ The builder checks that your stock files are the V4 release from **2026-11-04**,
 ## Repo layout
 
 ```
+firmware/SD_card/       Complete SD card build, ready to copy onto the card
 addons/Update/          New CarPhone files (MicroPython)
   modem.py              A7670/SIM7670 driver: calls, texts, network
   sc16is7xx.py          I²C-to-UART bridge driver
@@ -77,16 +81,16 @@ tests/                  CPython tests with a simulated modem and display
 
 ```bash
 pip install mpy-cross wordfreq
-python tools/build_firmware.py V4_software.zip --dir build/SD_card
+python tools/build_firmware.py V4_software.zip --dir firmware/SD_card   # refresh the build
 python tests/test_t9.py && python tests/test_modem.py && python tests/test_ui.py
 python tools/draw_schematics.py docs/hardware/schematics
 python tools/build_t9_dict.py addons/T9/en.t9 20000
 # after editing stock files in a build, re-record the edits:
-python tools/make_patches.py <stock Update dir> build/SD_card/Update patches/stock_v4_2026-11-04.json
+python tools/make_patches.py <stock Update dir> firmware/SD_card/Update patches/stock_v4_2026-11-04.json
 ```
 
 ## Credits & notice
 
-- The CarPhone, its V4 software and hardware are © **80s Engineering**. This repo contains none of their files. The builder works on your own copy of their official download. See [NOTICE.md](NOTICE.md).
+- The CarPhone, its V4 software and hardware are © **80s Engineering**, who kindly gave permission to open-source this modified software. See [NOTICE.md](NOTICE.md).
 - T9 word frequencies come from [wordfreq](https://github.com/rspeer/wordfreq) (data CC BY-SA 4.0).
 - Not affiliated with or endorsed by 80s Engineering or SIMCom. Modifying your CarPhone may void its warranty.

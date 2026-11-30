@@ -1,7 +1,7 @@
 import os as _os
 HERE = _os.path.dirname(_os.path.abspath(__file__))
 ROOT = _os.path.dirname(HERE)
-FW = _os.path.join(ROOT, "build", "SD_card")   # run tools/build_firmware.py --dir build/SD_card first
+FW = _os.path.join(ROOT, "firmware", "SD_card")
 import sys, os
 sys.path.insert(0, _os.path.join(FW, "Update"))
 from t9 import T9Dict, T9Editor

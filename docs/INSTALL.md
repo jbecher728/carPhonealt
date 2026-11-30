@@ -6,10 +6,10 @@ Hardware settings (adapter address, crystal, audio-switch GPIO, battery voltage 
 
 1. Back up your SD card.
 2. Get a ready-to-install SD card build one of two ways:
-   - **Build it yourself (recommended):** download the official [V4 software](https://80s.engineering/products/the-carphone) from 80s Engineering, then run
+   - **Ready-made:** use `firmware/SD_card/` from this repo.
+   - **Build it yourself** (after changing `cell_config.py`, or for a newer stock release): download the official [V4 software](https://80s.engineering/products/the-carphone) from 80s Engineering, then run
      `python tools/build_firmware.py V4_software.zip`
      This writes `CarPhone_V4_CELL_SD.zip`. Leave out the zip path and the script downloads the official software itself.
-   - **Pre-built:** if someone gave you `CarPhone_V4_CELL_full_SD.zip`, use that instead.
    Unzip it and copy everything inside `SD_card/` to the root of the CarPhone's SD card, replacing what's there.
 3. On the CarPhone: **Settings > General > Update**. The phone copies the new files and restarts.
 4. **Settings > Cellular > Network info** shows the modem's state: NO MODEM → MODEM STARTING → carrier name and bars.
